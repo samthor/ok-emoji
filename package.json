@@ -18,7 +18,8 @@
     }
   },
   "name": "ok-emoji",
-  "version": "4.1.9",
+  "version": "4.2.0",
+  "sideEffects": false,
   "author": "Sam Thorogood <sam.thorogood@gmail.com>",
   "license": "Apache-2.0"
 }

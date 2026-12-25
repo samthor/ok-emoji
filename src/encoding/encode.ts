@@ -1,5 +1,10 @@
 import type { ClassifyOut } from '../classify.ts';
-import { type EmojiData, type EncodedAllEmojiData, expandPersonType } from './shared.ts';
+import {
+  encodeToneSuffix,
+  expandPersonType,
+  type EmojiData,
+  type EncodedAllEmojiData,
+} from './shared.ts';
 
 export function encodeAllEmojiData(all: EmojiData[]): EncodedAllEmojiData {
   const out: EncodedAllEmojiData = {};
@@ -32,10 +37,9 @@ export function encodeAllEmojiData(all: EmojiData[]): EncodedAllEmojiData {
       }
       let line = parts.join(',');
 
-      // suffix with "|" and comma-separated tones if there is any
-      // it's likely possible to just add tones to emoji by code, but this data isn't that big
+      // suffix with "|" and compact tone encoding ("1" for boring 1-tone, templates for 2-tone)
       if (each.tones) {
-        line += '|' + each.tones.join(',');
+        line += '|' + encodeToneSuffix(each.emoji, each.tones);
       }
 
       // prepend description with "#" if it differs from the guessed name

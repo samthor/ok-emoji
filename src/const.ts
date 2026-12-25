@@ -23,6 +23,10 @@ export const friendlyReplacements: [RegExp, string][] = [
   [/'S\b/g, `'s`],
   // fix "D'Ivoire"
   [/\bD'/g, `d'`],
+  // lowercase common particles
+  [/\bDa\b/g, 'da'],
+  [/-O-/g, '-o-'],
+  [/-De-/g, '-de-'],
 ];
 
 /**
@@ -36,8 +40,13 @@ export const expandAllDescription = ['family', 'couple with heart', 'kiss'];
  * Fitzpatrick tones lookup.
  */
 export const fitzTones = ['light', 'medium-light', 'medium', 'medium-dark', 'dark'];
-export const tonesToFitz: Record<string, string> = {};
-fitzTones.forEach((tone, index) => (tonesToFitz[tone + ' skin tone'] = String(index + 1)));
+export const tonesToFitz: Record<string, string> = {
+  'light skin tone': '1',
+  'medium-light skin tone': '2',
+  'medium skin tone': '3',
+  'medium-dark skin tone': '4',
+  'dark skin tone': '5',
+};
 
 /**
  * Special names for person type groups.
@@ -75,4 +84,7 @@ export const specialNamePersonType: Record<string, { raw: string; name: string }
   'older person': { raw: 'person', name: 'old' },
   // 'old man': { raw: 'man', name: 'old' }, // redundant
   // 'old woman': { raw: 'woman', name: 'old' }, // redundant
+
+  // --dancing (treat ballet dancer as neuter sibling of woman/man dancing)
+  'ballet dancer': { raw: 'person', name: 'dancing' },
 };

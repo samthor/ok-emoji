@@ -1,6 +1,6 @@
 import test from 'node:test';
 import * as assert from 'node:assert';
-import { supportsSingleEmoji } from './support.ts';
+import { supportsSingleEmoji, supportsSingleEmojiReady } from './support.ts';
 
 const expectedEmojiResult: Record<string, { support: boolean; note?: string }> = {
   '🎎': { support: true },
@@ -29,7 +29,8 @@ const expectedEmojiResult: Record<string, { support: boolean; note?: string }> =
   '🇦🇦': { support: false, note: 'Should not support unknown flag (AA)' },
 };
 
-test('emoji check', () => {
+test('emoji check', async () => {
+  await supportsSingleEmojiReady();
   for (const [key, { support, note }] of Object.entries(expectedEmojiResult)) {
     const actual = supportsSingleEmoji(key);
     assert.strictEqual(actual, support, note);

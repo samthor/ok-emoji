@@ -1,4 +1,9 @@
-import { expandPersonType, type EmojiData, type EncodedAllEmojiData } from './shared.ts';
+import {
+  expandEncodedTones,
+  expandPersonType,
+  type EmojiData,
+  type EncodedAllEmojiData,
+} from './shared.ts';
 
 // format is: [description#]emoji,pt,dir[|tones]
 const decodeRe = /^(?:([^#]*)#|)(.*?)(?:|\|(.*))$/;
@@ -20,17 +25,16 @@ export function decodeAllEmojiData(enc: EncodedAllEmojiData): EmojiData[] {
         throw new Error(`bad dec line: ${line}`);
       }
 
-      let tones: string[] | undefined;
-      // parse comma-separated tones
-      if (m[3]) {
-        tones = m[3].split(',');
-        if (!(tones.length === 5 || tones.length === 25)) {
-          throw new Error(`bad tones length: ${tones.length}`);
-        }
-      }
-
       // split comma-separated properties
       const [emoji, pt, dir] = m[2].split(',');
+
+      let tones: string[] | undefined;
+      if (m[3]) {
+        tones = expandEncodedTones(emoji, m[3]);
+        if (!tones || !(tones.length === 5 || tones.length === 25)) {
+          throw new Error(`bad tones encoding: ${m[3]}`);
+        }
+      }
       let description = m[1] || expandPersonType(pt, key);
 
       // remove leading tilde from description (for components)

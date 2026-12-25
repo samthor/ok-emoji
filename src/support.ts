@@ -1,28 +1,44 @@
 // As of 2026-03-23, the "v" flag (and RGI_Emoji) is supported by 91.29%.
 
-import { buildFontEmojiCheck } from './support-font.ts';
+import { buildFontEmojiChecker, type FontEmojiChecker } from './support-font.ts';
 
 const supportRGIEmoji: RegExp = /^\p{RGI_Emoji}$/v;
 
-const buildSupportSingleEmoji = () => {
-  let fallback = (s: string): boolean | undefined => false;
+let fontChecker: FontEmojiChecker | undefined;
 
-  if (typeof window !== 'undefined') {
-    fallback = buildFontEmojiCheck();
+function getFontChecker(): FontEmojiChecker | undefined {
+  if (typeof window === 'undefined') {
+    return undefined;
   }
-
-  return (s: string) => {
-    if (supportRGIEmoji.test(s)) {
-      return true;
-    }
-    return fallback(s);
-  };
-};
+  if (!fontChecker) {
+    fontChecker = buildFontEmojiChecker();
+  }
+  return fontChecker;
+}
 
 /**
  * Is the singular passed emoji recognized by the current environment?
  *
- * If this returns `undefined`, you should wait for a rAF (possibly more).
- * This will fire in the fallback font case.
+ * If this returns `undefined`, wait for {@link supportsSingleEmojiReady} and check again.
  */
-export const supportsSingleEmoji = buildSupportSingleEmoji();
+export function supportsSingleEmoji(s: string): boolean | undefined {
+  if (supportRGIEmoji.test(s)) {
+    return true;
+  }
+  const checker = getFontChecker();
+  if (!checker) {
+    return false;
+  }
+  return checker.check(s);
+}
+
+/**
+ * Resolves once the fallback font measurement used by {@link supportsSingleEmoji} is ready.
+ */
+export function supportsSingleEmojiReady(): Promise<void> {
+  const checker = getFontChecker();
+  if (!checker) {
+    return Promise.resolve();
+  }
+  return checker.ready();
+}
